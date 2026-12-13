@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Админ-панель: Товары — Мой Магазин{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Управление товарами</h2>
+    <a href="{{ url_for('main.catalog') }}" class="btn btn-outline-secondary">← В каталог</a>
+</div>
+
+<div class="row">
+    <!-- ЛЕВАЯ КОЛОНКА: Форма добавления нового товара -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">Добавить новый товар</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('main.admin_products') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Название товара *</label>
+                        <input type="text" name="title" class="form-control" 
+                               placeholder="Например: iPad Air M2" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Категория *</label>
+                        <select name="category_id" class="form-select" required>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Цена, ₽ *</label>
+                        <input type="number" name="price" class="form-control" 
+                               step="0.01" min="0" placeholder="74990" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea name="description" class="form-control" rows="3" 
+                                  placeholder="Краткие характеристики..."></textarea>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="in_stock" id="adminInStock" checked>
+                        <label class="form-check-label" for="adminInStock">
+                            Товар в наличии
+                        </label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">Добавить товар</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА: Таблица всех товаров -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                <span>Список товаров в базе</span>
+                <span class="text-muted fw-normal">Всего: {{ products|length }}</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Цена</th>
+                            <th>Статус</th>
+                            <th class="text-end">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td class="text-muted">#{{ product.id }}</td>
+                            <td class="fw-semibold">{{ product.title }}</td>
+                            <td><span class="badge bg-secondary">{{ product.category.name }}</span></td>
+                            <td>{{ product.price }} ₽</td>
+                            <td>
+                                <form action="{{ url_for('main.toggle_product_stock', product_id=product.id) }}" method="POST" class="m-0">
+                                    {% if product.in_stock %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Нажмите, чтобы снять с наличия">
+                                            В наличии
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Нажмите, чтобы вернуть в наличие">
+                                            Нет в наличии
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                <form action="{{ url_for('main.delete_product', product_id=product.id) }}" method="POST" class="m-0"
+                                      onsubmit="return confirm('Удалить товар «{{ product.title }}»?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

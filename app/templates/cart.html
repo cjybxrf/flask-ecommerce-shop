@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина — Мой Магазин{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Ваша корзина</h2>
+    <a href="{{ url_for('main.catalog') }}" class="btn btn-outline-secondary">← Вернуться в каталог</a>
+</div>
+
+{% if cart_items %}
+    <div class="card shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Товар</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th>Сумма</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.product.title }}</td>
+                        <td>{{ item.product.price }} ₽</td>
+                        <td>
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <form action="{{ url_for('main.decrease_cart_item', product_id=item.product.id) }}" method="POST" class="m-0">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2">−</button>
+                                </form>
+                                
+                                <span class="fw-semibold px-1">{{ item.quantity }}</span>
+                                
+                                <form action="{{ url_for('main.add_to_cart', product_id=item.product.id) }}" method="POST" class="m-0">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2">+</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td class="fw-bold">{{ item.subtotal }} ₽</td>
+                        <td class="text-end">
+                            <form action="{{ url_for('main.remove_from_cart', product_id=item.product.id) }}" method="POST">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center bg-white p-4 rounded shadow-sm">
+        <h4 class="mb-0">Итого: {{ total_price }} ₽</h4>
+        <form action="{{ url_for('main.checkout') }}" method="POST">
+            <button type="submit" class="btn btn-success btn-lg">Оформить заказ</button>
+        </form>
+    </div>
+{% else %}
+    <div class="alert alert-info">В корзине пока нет товаров.</div>
+{% endif %}
+{% endblock %}

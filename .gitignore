@@ -1,0 +1,17 @@
+# Виртуальное окружение
+venv/
+.venv/
+
+# Переменные окружения и секреты
+.env
+
+# Кэш Python и pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Системные и IDE файлы
+.vscode/
+.idea/
+.DS_Store

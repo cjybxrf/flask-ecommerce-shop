@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои заказы — Мой Магазин{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">История заказов</h2>
+    <a href="{{ url_for('main.catalog') }}" class="btn btn-outline-secondary">← В каталог</a>
+</div>
+
+{% if orders %}
+    <div class="d-flex flex-column gap-4">
+        {% for order in orders %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <div>
+                        <span class="fw-bold fs-5 me-2">Заказ №{{ order.id }}</span>
+                        <span class="text-muted small">
+                            от {{ order.created_at.strftime('%d.%m.%Y %H:%M') }} (UTC)
+                        </span>
+                    </div>
+                    <span class="badge bg-success fs-6">Итого: {{ order.total_price }} ₽</span>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Товар</th>
+                                <th>Цена при покупке</th>
+                                <th>Количество</th>
+                                <th class="text-end">Сумма</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                                <tr>
+                                    <td>{{ item.product.title }}</td>
+                                    <td>{{ item.price }} ₽</td>
+                                    <td>{{ item.quantity }} шт.</td>
+                                    <td class="text-end fw-semibold">
+                                        {{ item.price * item.quantity }} ₽
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <h5 class="text-muted mb-3">У вас пока нет оформленных заказов</h5>
+            <a href="{{ url_for('main.catalog') }}" class="btn btn-primary">Перейти к покупкам</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

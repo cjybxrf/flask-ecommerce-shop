@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мой Магазин{% endblock %}</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<!-- Общая шапка сайта -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('main.catalog') }}">Мой Магазин</a>
+        
+        <div class="d-flex align-items-center">
+            <!-- Кнопка корзины со счётчиком товаров -->
+            <a href="{{ url_for('main.view_cart') }}" class="btn btn-warning btn-sm me-3">
+                Корзина ({{ session.get('cart', {}).values() | sum }})
+            </a>
+
+            <!-- Блок авторизации -->
+            {% if current_user.is_authenticated %}
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('main.admin_products') }}" class="btn btn-danger btn-sm me-2">
+                        Админка
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('main.orders') }}" class="btn btn-outline-info btn-sm me-3">
+                    Мои заказы
+                </a>
+                <span class="text-white-50 small me-3">{{ current_user.email }}</span>
+                <a href="{{ url_for('main.logout') }}" class="btn btn-outline-light btn-sm">Выйти</a>
+            {% else %}
+                <a href="{{ url_for('main.login') }}" class="btn btn-outline-light btn-sm me-2">Войти</a>
+                <a href="{{ url_for('main.register') }}" class="btn btn-primary btn-sm">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Плавающий контейнер уведомлений поверх всех элементов -->
+<div class="position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1055; width: 100%; max-width: 500px;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow auto-dismiss mb-2" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<!-- Основное содержимое страниц -->
+<main class="container flex-grow-1 mb-5">
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+
+<script>
+    // 1. Автозакрытие уведомлений через 2 секунды
+    document.querySelectorAll('.alert.auto-dismiss').forEach(function (alertEl) {
+        setTimeout(function () {
+            const bsAlert = bootstrap.Alert.getOrCreateInstance(alertEl);
+            bsAlert.close();
+        }, 2000);
+    });
+
+    // 2. Сохранение позиции скролла при добавлении товара в корзину
+    document.querySelectorAll('form[action*="/cart/add"]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            sessionStorage.setItem('scrollPos', window.scrollY);
+        });
+    });
+
+    // Восстанавливаем позицию прокрутки сразу после перезагрузки страницы
+    const savedScrollPos = sessionStorage.getItem('scrollPos');
+    if (savedScrollPos !== null) {
+        window.scrollTo({ top: parseInt(savedScrollPos, 10), behavior: 'instant' });
+        sessionStorage.removeItem('scrollPos');
+    }
+</script>
+</body>
+</html>
